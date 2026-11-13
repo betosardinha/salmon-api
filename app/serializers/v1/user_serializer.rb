@@ -1,9 +1,9 @@
 module V1
-  class UserSerializer < ActiveModel::Serializer
+  class UserSerializer < Base::RecordSerializer
     attributes :id, :name
 
     def id
-      self.public_id
+      object.public_id
     end
 
     def type

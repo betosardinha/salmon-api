@@ -5,7 +5,7 @@ module V1
     def show
       user = User.find_by_public_id!(params[:id])
 
-      render json: serialize(user, V1::UserSerializer)
+      render json: user, serializer: V1::UserSerializer
     end
   end
 end
