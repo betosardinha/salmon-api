@@ -12,3 +12,9 @@ AllCops:
 
 plugins:
   - rubocop-rspec
+
+RSpec:
+  Language:
+    Examples:
+      Regular:
+        - run_test!
