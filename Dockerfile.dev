@@ -7,7 +7,11 @@ WORKDIR /app
 
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
   build-essential \
+  cmake \
+  pkg-config \
   libpq-dev \
+  zlib1g-dev \
+  libzstd-dev \
   git \
   curl \
   && rm -rf /var/lib/apt/lists/*

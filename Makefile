@@ -32,6 +32,9 @@ lint:
 test:
 	$(COMPOSE) run --rm api bundle exec rspec
 
+undercover:
+	$(COMPOSE) run --rm api bundle exec undercover -s coverage/undercover.json --compare origin/main
+
 setup-test:
 	$(COMPOSE) run --rm -e RAILS_ENV=test api bundle exec rails db:prepare
 
