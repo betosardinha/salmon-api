@@ -22,6 +22,11 @@ RSpec.configure do |config|
         version: 'v1'
       },
       paths: {},
+      components: {
+        securitySchemes: {
+          bearer_auth: { type: :http, scheme: :bearer }
+        }
+      },
       servers: [
         {
           url: 'https://{defaultHost}',

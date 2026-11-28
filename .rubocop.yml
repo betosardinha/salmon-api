@@ -18,3 +18,7 @@ RSpec:
     Examples:
       Regular:
         - run_test!
+
+RSpec/VariableName:
+  AllowedPatterns:
+    - ^Authorization$
