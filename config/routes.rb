@@ -10,7 +10,13 @@ Rails.application.routes.draw do
 
   namespace :v1, defaults: { format: :json } do
     resources :users, only: [ :show, :create ]
+    resources :sessions, only: [ :index, :create, :destroy ] do
+      collection do
+        delete :current, action: :destroy_current
+        delete :others, action: :destroy_others
+      end
+    end
+
     resource :me, only: [ :show, :update ], controller: "me"
-    resource :sessions, only: [ :create, :destroy ]
   end
 end

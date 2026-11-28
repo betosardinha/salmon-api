@@ -4,6 +4,42 @@ require "swagger_helper"
 
 RSpec.describe "Sessions API", type: :request do
   path "/v1/sessions" do
+    get "list user sessions" do
+      tags "Session"
+      operationId "listSessions"
+      consumes "application/json"
+      produces "application/json"
+      security [ bearer_auth: [] ]
+
+      let(:user) { create(:user) }
+      let(:current_session) { create(:session, user:) }
+      let!(:other_session) { create(:session, user:) }
+
+      let(:Authorization) { "Bearer #{current_session.token}" }
+
+      response "200", "Sessions listed" do
+        schema Schemas::V1::Base::ListSchema.build(Schemas::V1::SessionSchema)
+
+        before { create(:session) }
+
+        run_test! do
+          ids = response.parsed_body["data"].pluck("id")
+
+          expect(ids).to contain_exactly(current_session.public_id, other_session.public_id)
+        end
+      end
+
+      response "401", "Without a valid token" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:Authorization) { "Bearer invalid" }
+
+        run_test! do
+          expect(response.parsed_body["code"]).to eq("unauthorized")
+        end
+      end
+    end
+
     post "creates a session" do
       tags "Session"
       operationId "createSession"
@@ -21,7 +57,7 @@ RSpec.describe "Sessions API", type: :request do
       end
 
       response "201", "Create new session" do
-        schema Schemas::V1::Base::RecordSchema.build(Schemas::V1::SessionSchema)
+        schema Schemas::V1::Base::RecordSchema.build(Schemas::V1::SessionTokenSchema)
 
         run_test! do
           token = response.parsed_body.dig("data", "token")
@@ -79,21 +115,104 @@ RSpec.describe "Sessions API", type: :request do
         end
       end
     end
+  end
 
-    delete "Destroy a session" do
+  path "/v1/sessions/{id}" do
+    delete "Destroy session" do
       tags "Session"
       operationId "destroySession"
       consumes "application/json"
       produces "application/json"
       security [ bearer_auth: [] ]
 
+      parameter name: :id, in: :path, type: :string
 
-      let(:session) { create(:session) }
-      let(:Authorization) { "Bearer #{session.token}" }
+      let(:user) { create(:user) }
+      let(:current_session) { create(:session, user:) }
+      let!(:other_session) { create(:session, user:) }
+      let(:id) { other_session.public_id }
+
+      let(:Authorization) { "Bearer #{current_session.token}" }
 
       response "204", "Session destroyed" do
         run_test! do
-          expect(Session.exists?(session.id)).to be(false)
+         expect(user.sessions.pluck(:id)).to contain_exactly(current_session.id)
+        end
+      end
+
+      response "401", "Without a valid token" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:Authorization) { "Bearer invalid" }
+
+        run_test! do
+          expect(response.parsed_body["code"]).to eq("unauthorized")
+        end
+      end
+
+      response "404", "Session not found" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:id) { "sess_123" }
+
+        run_test! do
+          expect(response.parsed_body["code"]).to eq("not_found")
+        end
+      end
+    end
+  end
+
+  path "/v1/sessions/current" do
+    delete "Destroy current session" do
+      tags "Session"
+      operationId "destroyCurrentSession"
+      consumes "application/json"
+      produces "application/json"
+      security [ bearer_auth: [] ]
+
+
+      let(:user) { create(:user) }
+      let(:current_session) { create(:session, user:) }
+      let!(:other_session) { create(:session, user:) }
+
+      let(:Authorization) { "Bearer #{current_session.token}" }
+
+      response "204", "Current session destroyed" do
+        run_test! do
+         expect(user.sessions.pluck(:id)).to contain_exactly(other_session.id)
+        end
+      end
+
+      response "401", "Without a valid token" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:Authorization) { "Bearer invalid" }
+
+        run_test! do
+          expect(response.parsed_body["code"]).to eq("unauthorized")
+        end
+      end
+    end
+  end
+
+  path "/v1/sessions/others" do
+    delete "Destroy other sessions" do
+      tags "Session"
+      operationId "destroyOtherSessions"
+      consumes "application/json"
+      produces "application/json"
+      security [ bearer_auth: [] ]
+
+      let(:user) { create(:user) }
+      let(:current_session) { create(:session, user:) }
+
+      let(:Authorization) { "Bearer #{current_session.token}" }
+
+      before { create(:session, user:) }
+
+      response "204", "Other session destroyed" do
+        run_test! do
+         expect(user.sessions.pluck(:id)).to contain_exactly(current_session.id)
         end
       end
 
