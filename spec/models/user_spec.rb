@@ -10,7 +10,6 @@ require "rails_helper"
 #  active            :boolean          default(TRUE), not null
 #  email             :string           not null
 #  email_verified_at :datetime
-#  last_sign_in_at   :datetime
 #  name              :string           not null
 #  password_digest   :string           not null
 #  created_at        :datetime         not null
