@@ -7,15 +7,21 @@ module Authentication
 
   included { include ActionController::HttpAuthentication::Token::ControllerMethods }
 
-  private attr_reader :current_session
-
   private def authenticate!
+    raise Unauthorized unless current_session
+
+    current_session.track_usage!
+  end
+
+  private def current_session
+    return @current_session if defined?(@current_session)
+
     @current_session = authenticate_with_http_token do |token, _options|
       Session.find_by(token:)
     end
-
-    raise Unauthorized unless current_session
   end
 
-  private def current_user = current_session&.user
+  private def current_user
+    current_session&.user
+  end
 end

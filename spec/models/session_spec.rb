@@ -6,13 +6,14 @@ require "rails_helper"
 #
 # Table name: sessions
 #
-#  id         :uuid             not null, primary key
-#  ip_address :string
-#  token      :string           not null
-#  user_agent :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :uuid             not null
+#  id           :uuid             not null, primary key
+#  ip_address   :string
+#  last_used_at :datetime         not null
+#  token        :string           not null
+#  user_agent   :string
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  user_id      :uuid             not null
 #
 # Indexes
 #
@@ -44,6 +45,26 @@ RSpec.describe Session, type: :model do
     it "deletes their sessions" do
       session = create(:session)
       expect { session.user.destroy }.to change(described_class, :count).by(-1)
+    end
+  end
+
+  describe "#track_usage!" do
+    subject(:track_usage) { session.track_usage! }
+
+    context "when the session is recent" do
+      let(:session) { create(:session) }
+
+      it "does not update last_used_at" do
+        expect { track_usage }.not_to(change { session.reload.last_used_at })
+      end
+    end
+
+    context "when the session is stale" do
+      let(:session) { create(:session, :stale) }
+
+      it "updates last_used_at" do
+        expect { track_usage }.to(change { session.reload.last_used_at })
+      end
     end
   end
 end
