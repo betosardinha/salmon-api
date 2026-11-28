@@ -78,13 +78,55 @@ RSpec.describe "Users API", type: :request do
       end
 
 
+      response "422", "User without name" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:params) { super().merge(name: nil) }
+
+        run_test! do
+          expect(response.parsed_body).to include(
+            "code" => "validation_failed",
+            "errors" => [ hash_including("attribute" => "name", "code" => "blank") ]
+          )
+        end
+      end
+
       response "422", "User without email" do
         schema Schemas::V1::Base::ErrorSchema.new.schema
 
         let(:params) { super().merge(email: nil) }
 
         run_test! do
-          expect(response.parsed_body["code"]).to eq("validation_failed")
+          expect(response.parsed_body).to include(
+            "code" => "validation_failed",
+            "errors" => [ hash_including("attribute" => "email", "code" => "blank") ]
+          )
+        end
+      end
+
+      response "422", "User without password" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:params) { super().merge(password: nil) }
+
+        run_test! do
+          expect(response.parsed_body).to include(
+            "code" => "validation_failed",
+            "errors" => [ hash_including("attribute" => "password", "code" => "blank") ]
+          )
+        end
+      end
+
+      response "422", "User with invalid email" do
+        schema Schemas::V1::Base::ErrorSchema.new.schema
+
+        let(:params) { super().merge(email: "test") }
+
+        run_test! do
+          expect(response.parsed_body).to include(
+            "code" => "validation_failed",
+            "errors" => [ hash_including("attribute" => "email", "code" => "invalid") ]
+          )
         end
       end
 

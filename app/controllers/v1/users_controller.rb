@@ -10,6 +10,7 @@ module V1
 
     def create
       create_user_params = V1::CreateUserParameters.build!(params)
+
       user = V1::CreateUser.perform(
         name: create_user_params.name,
         email: create_user_params.email,

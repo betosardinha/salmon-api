@@ -38,5 +38,8 @@ undercover:
 setup-test:
 	$(COMPOSE) run --rm -e RAILS_ENV=test api bundle exec rails db:prepare
 
+routes:
+	$(COMPOSE) run --rm api bundle exec rails routes
+
 exec:
 	$(COMPOSE) run --rm api bundle exec $(command)

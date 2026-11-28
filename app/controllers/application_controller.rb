@@ -11,23 +11,33 @@ class ApplicationController < ActionController::API
   rescue_from Authentication::Unauthorized, with: :handle_unauthorized
 
   private def handle_validation_error(exception)
-    render_error :unprocessable_content, code: "validation_failed", message: "Validation failed", errors: exception.model.errors
+    render_error(
+      :unprocessable_content,
+      code: "validation_failed",
+      message: "Validation failed",
+      errors: exception.model.errors
+    )
   end
 
   private def handle_record_invalid(exception)
-    render_error :unprocessable_content, code: "validation_failed", message: "Validation failed", errors: exception.record.errors
+    render_error(
+      :unprocessable_content,
+      code: "validation_failed",
+      message: "Validation failed",
+      errors: exception.record.errors
+    )
   end
 
   private def handle_not_found
-    render_error :not_found, code: "not_found", message: "Resource not found"
+    render_error(:not_found, code: "not_found", message: "Resource not found")
   end
 
   private def handle_not_unique
-    render_error :conflict, code: "conflict", message: "Resource already exists"
+    render_error(:conflict, code: "conflict", message: "Resource already exists")
   end
 
   private def handle_unauthorized
-    render_error :unauthorized, code: "unauthorized", message: "Authentication required"
+    render_error(:unauthorized, code: "unauthorized", message: "Authentication required")
   end
 
   private def render_error(status, **)
