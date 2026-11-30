@@ -17,18 +17,20 @@
 require "simplecov"
 require "undercover/simplecov_formatter"
 
-SimpleCov::Formatter::Undercover.output_filename = "undercover.json"
-SimpleCov.formatters = [
-  SimpleCov::Formatter::HTMLFormatter,
-  SimpleCov::Formatter::Undercover
-]
-
-SimpleCov.start "rails" do
-  enable_coverage :branch
-  skip %w[
-    app/jobs/application_job.rb
-    app/mailers/application_mailer.rb
+unless ENV["COVERAGE"] == "false"
+  SimpleCov::Formatter::Undercover.output_filename = "undercover.json"
+  SimpleCov.formatters = [
+    SimpleCov::Formatter::HTMLFormatter,
+    SimpleCov::Formatter::Undercover
   ]
+
+  SimpleCov.start "rails" do
+    enable_coverage :branch
+    skip %w[
+      app/jobs/application_job.rb
+      app/mailers/application_mailer.rb
+    ]
+  end
 end
 
 RSpec.configure do |config|

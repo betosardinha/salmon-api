@@ -1,0 +1,761 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+paths:
+  "/v1/sessions":
+    get:
+      summary: list user sessions
+      tags:
+      - Session
+      operationId: listSessions
+      security:
+      - bearer_auth: []
+      responses:
+        '200':
+          description: Sessions listed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: Identifier of the session, prefixed with sess_
+                          nullable: false
+                        ip_address:
+                          type: string
+                          description: IP address the session was created from
+                          nullable: true
+                        user_agent:
+                          type: string
+                          description: User agent the session was created from
+                          nullable: true
+                        last_used_at:
+                          type: string
+                          format: date-time
+                          description: Last time the session was used, updated at
+                            most once per hour
+                          nullable: false
+                        created_at:
+                          type: string
+                          format: date-time
+                          description: When the session was created
+                          nullable: false
+                        current:
+                          type: boolean
+                          description: Whether this is the session used to authenticate
+                            the request
+                          nullable: false
+                      required:
+                      - id
+                      - ip_address
+                      - user_agent
+                      - last_used_at
+                      - created_at
+                      - current
+                      additionalProperties: false
+                required:
+                - type
+                - data
+                additionalProperties: false
+        '401':
+          description: Without a valid token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+    post:
+      summary: creates a session
+      tags:
+      - Session
+      operationId: createSession
+      parameters: []
+      responses:
+        '201':
+          description: Create new session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  type:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: Identifier of the session, prefixed with sess_
+                        nullable: false
+                      ip_address:
+                        type: string
+                        description: IP address the session was created from
+                        nullable: true
+                      user_agent:
+                        type: string
+                        description: User agent the session was created from
+                        nullable: true
+                      last_used_at:
+                        type: string
+                        format: date-time
+                        description: Last time the session was used, updated at most
+                          once per hour
+                        nullable: false
+                      created_at:
+                        type: string
+                        format: date-time
+                        description: When the session was created
+                        nullable: false
+                      current:
+                        type: boolean
+                        description: Whether this is the session used to authenticate
+                          the request
+                        nullable: false
+                      token:
+                        type: string
+                        description: Session token, used for authenticated requests
+                        nullable: false
+                    required:
+                    - id
+                    - ip_address
+                    - user_agent
+                    - last_used_at
+                    - created_at
+                    - current
+                    - token
+                    additionalProperties: false
+                required:
+                - id
+                - type
+                - data
+                additionalProperties: false
+        '401':
+          description: Session with invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+        '422':
+          description: Session without password
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: User email
+                  nullable: false
+                password:
+                  type: string
+                  description: User password
+                  nullable: false
+              required:
+              - email
+              - password
+              additionalProperties: false
+  "/v1/sessions/{id}":
+    delete:
+      summary: Destroy session
+      tags:
+      - Session
+      operationId: destroySession
+      security:
+      - bearer_auth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Session destroyed
+        '401':
+          description: Without a valid token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+  "/v1/sessions/current":
+    delete:
+      summary: Destroy current session
+      tags:
+      - Session
+      operationId: destroyCurrentSession
+      security:
+      - bearer_auth: []
+      responses:
+        '204':
+          description: Current session destroyed
+        '401':
+          description: Without a valid token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+  "/v1/sessions/others":
+    delete:
+      summary: Destroy other sessions
+      tags:
+      - Session
+      operationId: destroyOtherSessions
+      security:
+      - bearer_auth: []
+      responses:
+        '204':
+          description: Other session destroyed
+        '401':
+          description: Without a valid token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+  "/v1/users/{id}":
+    get:
+      summary: retrieves an user
+      tags:
+      - User
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Valid user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  type:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: Identifier of the user, prefixed with user_
+                        nullable: false
+                      name:
+                        type: string
+                        description: Name of the user
+                        nullable: false
+                    required:
+                    - id
+                    - name
+                    additionalProperties: false
+                required:
+                - id
+                - type
+                - data
+                additionalProperties: false
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+  "/v1/users":
+    post:
+      summary: creates an user
+      tags:
+      - User
+      operationId: createUser
+      parameters: []
+      responses:
+        '201':
+          description: Create new user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  type:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: Identifier of the user, prefixed with user_
+                        nullable: false
+                      name:
+                        type: string
+                        description: Name of the user
+                        nullable: false
+                    required:
+                    - id
+                    - name
+                    additionalProperties: false
+                required:
+                - id
+                - type
+                - data
+                additionalProperties: false
+        '409':
+          description: User created concurrently with same email
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+        '422':
+          description: User with password too long
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                    - error
+                  code:
+                    type: string
+                    description: Machine readable error code, e.g. validation_failed,
+                      not_found, conflict
+                  message:
+                    type: string
+                    description: Human readable summary of the error
+                  errors:
+                    type: array
+                    description: Field level errors, empty when the error is not tied
+                      to specific attributes
+                    items:
+                      type: object
+                      properties:
+                        attribute:
+                          type: string
+                          description: Request field the error refers to
+                        code:
+                          type: string
+                          description: Validation error type, e.g. blank, taken, invalid
+                        message:
+                          type: string
+                          description: Full error message for the field
+                      required:
+                      - attribute
+                      - code
+                      - message
+                      additionalProperties: false
+                required:
+                - type
+                - code
+                - message
+                - errors
+                additionalProperties: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the new user
+                  nullable: false
+                email:
+                  type: string
+                  description: Email of the new user
+                  nullable: false
+                password:
+                  type: string
+                  description: Password of the new user
+                  nullable: false
+              required:
+              - name
+              - email
+              - password
+              additionalProperties: false
+components:
+  securitySchemes:
+    bearer_auth:
+      type: http
+      scheme: bearer
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: www.example.com
