@@ -62,7 +62,7 @@ group :test do
   gem "shoulda-matchers", "~> 8.0"
 
   # HTTP stubs
-  gem "webmock", "~> 3.34"
+  gem "webmock", "~> 3.42"
 
   # Coverage
   gem "simplecov", "~> 1.3.2"
