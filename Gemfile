@@ -40,7 +40,7 @@ group :development, :test do
 
   # Linting
   gem "rubocop-rails-omakase", "~> 1.1", require: false
-  gem "rubocop-rspec", "~> 3.10", require: false
+  gem "rubocop-rspec", "~> 3.11", require: false
 
   # Tests
   gem "rspec-rails", "~> 8.1"
