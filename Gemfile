@@ -14,7 +14,7 @@ gem "solid_queue", "~> 1.7"
 gem "bcrypt", "~> 3.1.22"
 
 # Deployment
-gem "kamal", "~> 2.12", require: false
+gem "kamal", "~> 2.13", require: false
 
 # Server
 gem "puma", "~> 8.0"
